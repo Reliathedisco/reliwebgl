@@ -1,0 +1,15 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+# QA output and pipeline scratch: scripts are kept, renders and frames are not
+qa/*/
+_tools/work/
+_tools/node_modules/
+_tools/work/frames/
+_tools/work/sheet/
+_tools/work/heavy/
+_tools/work/legacy-video/
+_tools/work/*.glb
+_tools/work/*.png
+.vercel

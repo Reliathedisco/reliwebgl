@@ -1,0 +1,8 @@
+# Asset pipeline and QA scratch — never part of the deployed site.
+_tools
+qa
+docs
+.claude
+node_modules
+.next
+*.tsbuildinfo

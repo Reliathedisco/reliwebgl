@@ -1,0 +1,502 @@
+@import "tailwindcss";
+
+/* ── the display voice; block so letters never swap mid-animation ── */
+@font-face {
+  font-family: "Grofler Piscaro";
+  src:
+    url("/fonts/grofler-piscaro.woff2") format("woff2"),
+    url("/fonts/grofler-piscaro.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/*
+  ═══════════════════════════════════════════════════════════════════
+  RELI STUDIO / reliwebgl.com — ART-DIRECTION BRIEF
+  ═══════════════════════════════════════════════════════════════════
+
+  WORLD — one continuous scene. A filmed bee leaves the footage, comes
+  back rendered, turns to the visitor and lands on a flower that
+  breathes, under a sheet of glass that can be pressed. That opening is
+  the whole idea, so nothing after it is allowed to turn into a page:
+  the bee and the flower stay on screen to the end, and the writing
+  arrives on top of them word by word, scrubbed by the scroll, like the
+  cards at the end of a film. Copy voice is plain and spoken. No
+  section labels, no eyebrows, no counts. One persistent control.
+
+  GROUND — warm near-black, #0a0806. The orchard before light. The
+  only daylight in the build is the film itself, which sits inside the
+  scene as a lit window and spills its colour onto everything near it.
+  This is a deliberate break from the two previous builds on this
+  footage: The Handoff fell out of a dark plate into pearl, The
+  Landing stayed in high-key turquoise sky the whole way down. This
+  one never leaves the dark, and lets the film be the lamp.
+
+  ACCENT — burnt pollen, #c2622b. One accent, and it earns its place:
+  interactive state only — hover, focus, the pressure mark, the live
+  edge of a field note. Never decoration. The glass carries the only
+  other colour in the build, and only as iridescence: faint violet,
+  pink and blue at the rim of a poke.
+
+  TYPE STUNT — the italic swap. Grofler Piscaro is a hybrid: a clean
+  geometric sans whose lowercase hides a set of italic serif
+  alternates. The stunt is to let them arrive. Display lines set at
+  11–14vw on a left rail; as each line rises into place its roman
+  letters land first and one or two chosen glyphs settle last, swapping
+  from upright to italic. The face's own hybrid nature becomes the
+  motion. No numerals anywhere in the display system — nothing on this
+  page counts.
+
+  TEXTURE — the drift. Warm film grain over the whole surface, and
+  behind it a slow field of out-of-focus pale discs: the blown
+  background blossoms from the plate, extended past the frame edge into
+  the page. The soft disc is the motif and it recurs — the marks that
+  open a line, the glass organisms a click blooms. The one exception is
+  the heart: it is the cursor, and it is what the bee gives back when
+  it is touched. Small, and only there.
+
+  DIMENSIONALITY — one canvas, three things inside it: the film on a
+  plane, the rigged bee and blossom in front of it, and a full-viewport
+  glass membrane over the lot. The membrane is the site, not chrome.
+
+  HOUSE EASE — press / ooze / jelly (lib/gsap.ts). Scrubbed scroll is
+  always linear; nothing scrubbed gets an ease.
+
+  MOTION RULE — the page breathes. Nothing in this build is ever fully
+  at rest: the film runs, the blossom sways off a baked flex field, the
+  bee's abdomen pumps and its antennae sweep even while perched, and
+  the membrane keeps settling long after it is touched.
+  ═══════════════════════════════════════════════════════════════════
+*/
+
+@theme {
+  --color-ground: #0a0806;
+  --color-ground-lift: #14100c;
+  --color-ink: #f2ece2;
+  --color-ink-soft: #a89e90;
+  --color-ink-faint: #6b6157;
+  --color-pollen: #c2622b;
+  --color-rule: #241d16;
+
+  --font-display: "Grofler Piscaro", "Times New Roman", serif;
+  --font-body:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial,
+    sans-serif;
+
+  --ease-press: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-ooze: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-jelly: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+:root {
+  /* written every frame by the engine from the film's own pixels */
+  --film-r: 120;
+  --film-g: 170;
+  --film-b: 190;
+  --film-level: 0;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--color-ground);
+}
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* touch halves the runway: the same beats, half the thumb work */
+@media (pointer: coarse) {
+  #window {
+    height: 300vh !important;
+  }
+}
+
+/* reduced motion is a cut: the opening collapses to one screen */
+@media (prefers-reduced-motion: reduce) {
+  #window {
+    height: 110vh !important;
+  }
+}
+
+/* Lenis drives scroll; let it own the axis. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+::selection {
+  background: var(--color-pollen);
+  color: var(--color-ground);
+}
+
+/* ── the drift: grain over everything, discs behind everything ──
+   Normal blend, not soft-light: a blend mode over a WebGL canvas forces the
+   compositor to re-blend the whole frame every frame, at four times the
+   viewport's area. Plain low-alpha grain reads the same and costs nothing. */
+.grain {
+  position: fixed;
+  inset: -20%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.14;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-drift 5.6s steps(6) infinite;
+}
+
+@keyframes grain-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-3%, 2%, 0); }
+  40% { transform: translate3d(2%, -3%, 0); }
+  60% { transform: translate3d(-2%, -2%, 0); }
+  80% { transform: translate3d(3%, 1%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ── display type ── */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.028em;
+  text-transform: lowercase;
+}
+
+/*
+  The stunt: a word that settles last, and settles italic.
+
+  Grofler Piscaro is one file, and its italic serif cut lives in the `salt`
+  feature rather than a second style — so the swap is a feature change, not
+  a synthesised oblique. A feature change cannot tween, so the two cuts are
+  stacked in one cell and slid past each other behind a mask: transform only,
+  no fade, and the word lands with a snap that is the point of the moment.
+*/
+.swap {
+  display: inline-grid;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.02em;
+  /* The mask has to clip vertically — that is the swap — but the italic cut
+     runs its tails past its advance to tuck under what follows, and a box cut
+     to the advance shaves them. Widen the clip box and pull the neighbours
+     back over it, so only the horizontal edges bite. */
+  box-sizing: content-box;
+  padding-inline: 0.16em;
+  margin-inline: -0.16em;
+  /* The two cuts are different widths, so the cell has to travel with the
+     glyph — otherwise the roman's advance stays behind as a hole in the
+     word. Widths are measured at runtime and written as custom properties. */
+  width: var(--swap-roman-w, auto);
+  transition: width 520ms var(--ease-jelly);
+}
+.settled.swap {
+  width: var(--swap-italic-w, auto);
+}
+.swap > * {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: pre;
+  transition: transform 520ms var(--ease-jelly);
+}
+.swap-roman {
+  transform: translateY(0);
+}
+.swap-italic {
+  font-feature-settings: "salt" 1;
+  transform: translateY(105%);
+}
+.settled .swap-roman {
+  transform: translateY(-105%);
+}
+.settled .swap-italic {
+  transform: translateY(0);
+}
+
+/* the mix: one italic letter inside a roman word (lib/mix). Its margins,
+   written inline per letter, set its slant optically between neighbours. */
+.mix {
+  font-feature-settings: "salt" 1;
+}
+
+.rail-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+.rail-ink {
+  display: block;
+  /* a rail line is one line — the swapping glyph is an atomic inline and
+     would otherwise offer the browser a break in the middle of a word */
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.meta {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+/* the motif: a soft out-of-focus disc, used as every mark on the page */
+.disc {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 38% 34%,
+    rgba(242, 236, 226, 0.92),
+    rgba(242, 236, 226, 0.14) 62%,
+    transparent 72%
+  );
+  flex: none;
+}
+.disc-pollen {
+  background: radial-gradient(
+    circle at 38% 34%,
+    rgba(194, 98, 43, 0.95),
+    rgba(194, 98, 43, 0.2) 62%,
+    transparent 72%
+  );
+}
+
+.rule {
+  border: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+/* corner ticks — the framed block, marked with the same soft disc */
+.framed {
+  position: relative;
+}
+.framed::before,
+.framed::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-rule);
+}
+.framed::before { left: 0; top: 0; }
+.framed::after { right: 0; bottom: 0; }
+
+a,
+button {
+  color: inherit;
+  transition:
+    color 150ms var(--ease-press),
+    opacity 150ms var(--ease-press);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pollen);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── the epilogue: the writing over the scene ──
+   The section is scroll length only; the words live on a fixed layer and
+   are painted from the scrubbed scalar. Shadow, not a box, holds the type
+   over a lit scene — it has to read over petals and over dark ground. */
+.epilogue {
+  /* the scrub runs from top:top to bottom:bottom, so the scrolled distance
+     is the height less one viewport — hence the extra 100vh */
+  --run: calc(var(--blocks) * var(--block-vh) * 1vh);
+  height: calc(var(--run) + 100vh);
+}
+@media (pointer: coarse) {
+  .epilogue {
+    --run: calc(var(--blocks) * var(--block-vh-coarse) * 1vh);
+  }
+}
+/* where "Skip the opening" lands: a fraction of the run, not of the height */
+.epilogue > #read {
+  top: calc(var(--run) * var(--read-at));
+}
+.epi-copy {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.9vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  text-shadow:
+    0 1px 2px rgba(10, 8, 6, 0.6),
+    0 0 24px rgba(10, 8, 6, 0.5);
+}
+.epi-line + .epi-line {
+  margin-top: 0.16em;
+}
+.epi-word {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform, opacity, filter;
+}
+.epi-stutter {
+  font-feature-settings: "salt" 1;
+}
+@media (max-width: 767px) {
+  .epi-block {
+    left: 6% !important;
+    right: 6% !important;
+    max-width: none !important;
+    text-align: left !important;
+  }
+  .epi-line {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .epi-copy {
+    font-size: clamp(1.45rem, 6.2vw, 2.2rem);
+  }
+}
+
+/* ── the one control ── */
+.cta {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: rgba(10, 8, 6, 0.55);
+  border: 1px solid rgba(242, 236, 226, 0.22);
+  border-radius: 999px;
+  padding: 0.8rem 1.15rem;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition:
+    border-color 180ms var(--ease-press),
+    background-color 180ms var(--ease-press),
+    color 180ms var(--ease-press);
+}
+.cta:hover {
+  border-color: var(--color-pollen);
+  color: var(--color-pollen);
+}
+
+/* ── the hero's one line of body copy ──
+   Near-black on a frosted plate, so it holds whatever the footage does
+   behind it: the plate carries its own light, so the darkest frame of the
+   clip cannot take the line with it. */
+.hero-line {
+  color: #1a1410;
+  background: rgba(242, 236, 226, 0.6);
+  backdrop-filter: blur(14px) saturate(0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(0.8);
+  border-radius: 999px;
+  padding: 0.7em 1.3em;
+  text-shadow: 0 1px 0 rgba(255, 252, 246, 0.5);
+  box-shadow:
+    0 1px 2px rgba(10, 8, 6, 0.08),
+    0 8px 24px rgba(10, 8, 6, 0.12);
+}
+
+/* fine pointers get the heart instead of the OS arrow */
+@media (pointer: fine) {
+  html.has-mark,
+  html.has-mark * {
+    cursor: none;
+  }
+  /* anything that takes typing gets the real caret back */
+  html.has-mark input,
+  html.has-mark textarea,
+  html.has-mark [contenteditable] {
+    cursor: auto;
+  }
+}
+.heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  will-change: transform;
+  transition: transform 160ms var(--ease-press);
+}
+.heart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.heart path {
+  fill: transparent;
+  stroke: var(--color-ink);
+  stroke-width: 1.6;
+  transition:
+    fill 160ms var(--ease-press),
+    stroke 160ms var(--ease-press);
+  filter: drop-shadow(0 1px 2px rgba(10, 8, 6, 0.6));
+}
+.heart.is-hot path {
+  fill: var(--color-pollen);
+  stroke: var(--color-pollen);
+}
+/* what the bee gives back when it is touched */
+.heart-drop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.heart-drop svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.heart-drop path {
+  fill: var(--color-pollen);
+  filter: drop-shadow(0 1px 2px rgba(10, 8, 6, 0.5));
+}
+
+/*
+  Touch never gets the membrane, so it must never be told to press it. Doing
+  this in CSS rather than from the engine keeps the first paint honest — the
+  invitation is simply absent, not offered and then withdrawn.
+*/
+.fine-only {
+  display: none;
+}
+@media (pointer: fine) {
+  .fine-only {
+    display: inline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fine-only {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
