@@ -74,46 +74,76 @@ export function useGlassEngine(video: HTMLVideoElement | null) {
         );
       }
     };
-    const bufferFully = () => {
-      if (!film || film.dataset.buffered) return;
-      film.dataset.buffered = "1";
-      fetch(film.currentSrc || film.src)
-        .then((r) => {
-          if (!r.ok) throw new Error(String(r.status));
-          return r.blob();
-        })
-        .then((b) => {
-          const t = film.currentTime;
-          film.src = URL.createObjectURL(b);
-          film.load();
-          film.addEventListener(
-            "loadedmetadata",
-            () => {
-              stage.filmReady = true;
-              stage.filmPct = 1;
-              try {
-                film.currentTime = t;
-              } catch {
-                /* the stream copy still scrubs */
-              }
-            },
-            { once: true },
-          );
-        })
-        .catch(() => {
-          delete film.dataset.buffered;
-        });
+    /*
+     * The clip is fetched once, straight into RAM, and the decoder is handed
+     * the blob. Streaming it into the element first and then fetching it
+     * again for RAM downloaded every byte twice. The stream is only the
+     * fallback: if the fetch fails, or the connection is slow enough that
+     * the preloader's ceiling would lift before the blob lands, the element
+     * streams the file as before and the blob swaps in under it later.
+     */
+    const src = stage.coarse ? "/video/bee-1100.mp4" : "/video/bee-1600.mp4";
+    const pull = new AbortController();
+    let streaming = false;
+    const stream = () => {
+      if (!film || streaming || stage.filmReady) return;
+      streaming = true;
+      film.src = src;
+      film.load();
     };
+    const adopt = (b: Blob) => {
+      if (!film) return;
+      const t = film.currentTime;
+      film.src = URL.createObjectURL(b);
+      film.load();
+      film.addEventListener(
+        "loadedmetadata",
+        () => {
+          stage.filmReady = true;
+          stage.filmPct = 1;
+          if (!streaming) return;
+          try {
+            film.currentTime = t;
+          } catch {
+            /* the next driven seek lands it */
+          }
+        },
+        { once: true },
+      );
+    };
+    const fetchOnce = async () => {
+      const r = await fetch(src, { signal: pull.signal });
+      if (!r.ok || !r.body) throw new Error(String(r.status));
+      const total = Number(r.headers.get("content-length")) || 0;
+      const reader = r.body.getReader();
+      const parts: Uint8Array[] = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        if (total && !streaming) stage.filmPct = Math.min(0.99, got / total);
+      }
+      return new Blob(parts as BlobPart[], { type: "video/mp4" });
+    };
+    const slowLine = window.setTimeout(stream, 6000);
 
     if (film) {
-      film.src = stage.coarse ? "/video/bee-1100.mp4" : "/video/bee-1600.mp4";
       film.addEventListener("loadedmetadata", onMeta);
       film.addEventListener("loadeddata", onFrame);
       film.addEventListener("seeked", onFrame);
       film.addEventListener("error", onError);
       film.addEventListener("progress", onBuffer);
-      film.addEventListener("canplay", bufferFully, { once: true });
-      film.load();
+      fetchOnce()
+        .then((b) => {
+          clearTimeout(slowLine);
+          adopt(b);
+        })
+        .catch((e) => {
+          if (!pull.signal.aborted) stream();
+          return e;
+        });
     }
 
     const driveClip = () => {
@@ -326,13 +356,14 @@ export function useGlassEngine(video: HTMLVideoElement | null) {
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
       removeEventListener("scroll", onScroll);
+      pull.abort();
+      clearTimeout(slowLine);
       if (film) {
         film.removeEventListener("loadedmetadata", onMeta);
         film.removeEventListener("loadeddata", onFrame);
         film.removeEventListener("seeked", onFrame);
         film.removeEventListener("error", onError);
         film.removeEventListener("progress", onBuffer);
-        film.removeEventListener("canplay", bufferFully);
       }
     };
   }, [video]);

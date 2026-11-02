@@ -46,6 +46,19 @@ export default function RootLayout({
           href="/fonts/grofler-piscaro.woff2"
           crossOrigin="anonymous"
         />
+        {/* the models' decoder, fetched beside them rather than after them */}
+        <link
+          rel="preload"
+          as="fetch"
+          href="/draco/draco_wasm_wrapper.js"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          as="fetch"
+          href="/draco/draco_decoder.wasm"
+          crossOrigin="anonymous"
+        />
       </head>
       <body>
         <a

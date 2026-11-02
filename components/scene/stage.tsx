@@ -25,6 +25,8 @@ import { Blossom } from "./blossom";
 export function Stage() {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null);
   const [awake, setAwake] = useState(true);
+  // phones cap lower: a 3x screen at 1.75 is a lot of fill for a small GPU
+  const [maxDpr] = useState(() => (matchMedia("(pointer: coarse)").matches ? 1.5 : 1.75));
 
   useGlassEngine(video);
 
@@ -57,7 +59,7 @@ export function Stage() {
 
       <Canvas
         frameloop={awake ? "always" : "never"}
-        dpr={[1, 1.75]}
+        dpr={[1, maxDpr]}
         gl={{
           antialias: true,
           alpha: true,
