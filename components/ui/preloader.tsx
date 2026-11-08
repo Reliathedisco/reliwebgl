@@ -17,6 +17,7 @@ import { Fireflies } from "@/components/ui/fireflies";
 export function Preloader() {
   const { progress, active } = useProgress();
   const [film, setFilm] = useState(0);
+  const [warm, setWarm] = useState(false);
   const [gone, setGone] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const shown = useRef(performance.now());
@@ -31,6 +32,7 @@ export function Preloader() {
         last = q;
         setFilm(q);
       }
+      if (stage.sceneWarm) setWarm(true);
     });
   }, []);
 
@@ -49,7 +51,8 @@ export function Preloader() {
       });
     };
 
-    const ready = !active && progress >= 100 && film >= 1;
+    // warm: the scene's first, expensive frames have already been drawn
+    const ready = !active && progress >= 100 && film >= 1 && warm;
     const held = performance.now() - shown.current;
     let timer: number;
 
@@ -60,7 +63,7 @@ export function Preloader() {
       timer = window.setTimeout(dismiss, 6500);
     }
     return () => clearTimeout(timer);
-  }, [active, progress, film, gone]);
+  }, [active, progress, film, warm, gone]);
 
   return (
     <div

@@ -12,6 +12,7 @@ import { Membrane } from "./membrane";
 import { Blooms } from "./blooms";
 import { Bee } from "./bee";
 import { Blossom } from "./blossom";
+import { Warm } from "./warm";
 
 /**
  * The whole world, in one canvas, fixed behind the page.
@@ -76,6 +77,7 @@ export function Stage() {
           <Membrane />
           <Blooms />
           <Preload all />
+          <Warm />
         </Suspense>
         <AdaptiveDpr pixelated={false} />
       </Canvas>

@@ -56,6 +56,8 @@ export const stage = {
   filmPct: 0,
   /** the clip is in RAM; reverse seeks are free */
   filmReady: false,
+  /** the scene has compiled and drawn a few frames under the preloader */
+  sceneWarm: false,
 
   /* ── the glass ── */
   /** 0 → 1 the membrane thinning to nothing for the perch */
