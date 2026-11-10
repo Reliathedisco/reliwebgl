@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { BEE_MODEL } from "@/lib/models";
 import {
   ABDOMEN,
   ANTENNA,
@@ -75,7 +76,7 @@ function perchQuaternion(out: THREE.Quaternion) {
 }
 
 export function Bee() {
-  const gltf = useGLTF("/models/bee.glb", "/draco/");
+  const gltf = useGLTF(BEE_MODEL, "/draco/");
 
   const pivot = useRef<THREE.Group>(null);
   const spin = useRef<THREE.Group>(null);
@@ -560,4 +561,4 @@ export function Bee() {
   );
 }
 
-useGLTF.preload("/models/bee.glb", "/draco/");
+useGLTF.preload(BEE_MODEL, "/draco/");

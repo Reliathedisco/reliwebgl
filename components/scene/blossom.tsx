@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
+import { BLOSSOM_MODEL } from "@/lib/models";
 import { BLOSSOM, SPIN, clamp, lerp, track } from "@/lib/bee";
 import { anchors, perchTune } from "@/lib/anchors";
 import { stage } from "@/lib/stage-store";
@@ -25,7 +26,7 @@ import { stage } from "@/lib/stage-store";
  * flower makes.
  */
 export function Blossom() {
-  const { scene } = useGLTF("/models/blossom.glb", "/draco/");
+  const { scene } = useGLTF(BLOSSOM_MODEL, "/draco/");
 
   const pivot = useRef<THREE.Group>(null);
   const sway = useRef<THREE.Group>(null);
@@ -254,4 +255,4 @@ export function Blossom() {
   );
 }
 
-useGLTF.preload("/models/blossom.glb", "/draco/");
+useGLTF.preload(BLOSSOM_MODEL, "/draco/");
