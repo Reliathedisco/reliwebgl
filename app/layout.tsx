@@ -59,6 +59,23 @@ export default function RootLayout({
           href="/draco/draco_decoder.wasm"
           crossOrigin="anonymous"
         />
+        {/* the models and the clip, asked for before the scripts that load them have run */}
+        <link rel="preload" as="fetch" href="/models/bee.glb" crossOrigin="anonymous" />
+        <link rel="preload" as="fetch" href="/models/blossom.glb" crossOrigin="anonymous" />
+        <link
+          rel="preload"
+          as="fetch"
+          href="/video/bee-1100.mp4"
+          media="(pointer: coarse)"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          as="fetch"
+          href="/video/bee-1600.mp4"
+          media="not all and (pointer: coarse)"
+          crossOrigin="anonymous"
+        />
       </head>
       <body>
         <a
