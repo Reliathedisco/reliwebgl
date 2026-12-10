@@ -1,0 +1,219 @@
+/* the offer page: the site's ground, ink and display face, without the scene */
+
+.page {
+  min-height: 100vh;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 6rem 1.5rem 3rem;
+  color: var(--color-ink);
+}
+
+.hero {
+  padding-bottom: 6rem;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.eyebrow {
+  margin: 0 0 2rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 12vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.028em;
+  text-transform: lowercase;
+}
+
+.lead {
+  max-width: 34rem;
+  margin: 2rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2rem 0 0;
+}
+
+.facts span {
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--color-ink);
+  background: var(--color-ground-lift);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2.5rem;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ground);
+  background: var(--color-ink);
+  text-decoration: none;
+  transition:
+    background 250ms var(--ease-press),
+    border-color 250ms var(--ease-press),
+    color 250ms var(--ease-press);
+}
+
+.cta:hover,
+.cta:focus-visible {
+  border-color: var(--color-pollen);
+  background: var(--color-pollen);
+  color: var(--color-ink);
+}
+
+.cta:focus-visible {
+  outline: 2px solid var(--color-pollen);
+  outline-offset: 3px;
+}
+
+.block {
+  padding: 4rem 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.h2 {
+  margin: 0 0 2rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: lowercase;
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-ink) 0%, transparent 70%);
+  opacity: 0.6;
+}
+
+.list strong {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.steps {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 12px;
+  background: var(--color-ground-lift);
+}
+
+.steps h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.steps p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.n {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  color: var(--color-ink-faint);
+  padding-top: 0.3rem;
+}
+
+.body {
+  max-width: 36rem;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink-faint);
+}
+
+.footer a {
+  color: var(--color-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--color-rule);
+  transition: color 250ms var(--ease-press);
+}
+
+.footer a:hover,
+.footer a:focus-visible {
+  color: var(--color-pollen);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: 8rem 2.5rem 3rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .steps li {
+    grid-template-columns: 1fr;
+  }
+}
